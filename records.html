@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Records - Face Recognition Attendance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h3 {
+            color: white;
+            font-weight: 700;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .sidebar-menu a i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            color: rgba(255, 255, 255, 0.7);
+            margin: 0;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .current-time {
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .content-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .filters {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-control {
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            border: none;
+            border-radius: 8px;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #ee5a24 0%, #ff6b6b 100%);
+        }
+
+        .table-responsive {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: #1976d2;
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-present {
+            background: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+        }
+
+        .status-late {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .status-absent {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+        }
+
+        .floating-shapes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 60px;
+            height: 60px;
+            top: 20%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .shape:nth-child(3) {
+            width: 100px;
+            height: 100px;
+            bottom: 10%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: static;
+                height: auto;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-camera me-2"></i>FaceRec</h3>
+                <p>Attendance System</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="add_student.html"><i class="fas fa-user-plus"></i> Add Student</a></li>
+                <li><a href="registration.html"><i class="fas fa-id-card"></i> Register Student</a></li>
+                <li><a href="capture_face.html"><i class="fas fa-camera"></i> Capture Face</a></li>
+                <li><a href="manual_attendance.html"><i class="fas fa-edit"></i> Manual Attendance</a></li>
+                <li><a href="records.html" class="active"><i class="fas fa-database"></i> Records</a></li>
+                <li><a href="statistics.html"><i class="fas fa-chart-bar"></i> Statistics</a></li>
+                <li><a href="activity.html"><i class="fas fa-clock"></i> Activity</a></li>
+                <li><a href="history.html"><i class="fas fa-history"></i> History</a></li>
+                <li><a href="search_student.html"><i class="fas fa-search"></i> Search Student</a></li>
+                <li><a href="absent_notification.html"><i class="fas fa-envelope"></i> Absent Notification</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-left">
+                    <h1>Attendance Records</h1>
+                    <p id="currentDateTime">Loading...</p>
+                </div>
+                <div class="header-right">
+                    <div class="current-time" id="currentTime">00:00:00</div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-filter me-2"></i>Filters</h2>
+                </div>
+                <div class="filters">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="studentFilter" class="form-label">Student</label>
+                            <div class="d-flex gap-2">
+                                <select class="form-control" id="studentFilter" style="flex: 1;">
+                                    <option value="">All Students</option>
+                                </select>
+                                <button type="button" class="btn btn-outline-light btn-sm" onclick="loadRecords()">
+                                    <i class="fas fa-sync me-2"></i>Refresh
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="statusFilter" class="form-label">Status</label>
+                            <select class="form-control" id="statusFilter">
+                                <option value="">All Status</option>
+                                <option value="present">Present</option>
+                                <option value="late">Late</option>
+                                <option value="absent">Absent</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="dateFrom" class="form-label">From Date</label>
+                            <input type="date" class="form-control" id="dateFrom">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="dateTo" class="form-label">To Date</label>
+                            <input type="date" class="form-control" id="dateTo">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="button" class="btn btn-primary w-100" onclick="applyFilters()">
+                                <i class="fas fa-search me-2"></i>Apply Filters
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="button" class="btn btn-secondary w-100" onclick="clearFilters()">
+                                <i class="fas fa-times me-2"></i>Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Records Table -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-table me-2"></i>Attendance Records</h2>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary" onclick="generateReport()">
+                            <i class="fas fa-file-export me-2"></i>Generate Report
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped" id="recordsTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Student Name</th>
+                                <th>Student ID</th>
+                                <th>Status</th>
+                                <th>Type</th>
+                                <th>Synced</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Filled dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        let allRecords = [];
+        let filteredRecords = [];
+
+        // Update current time and date
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            const dateString = now.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            document.getElementById('currentTime').textContent = timeString;
+            document.getElementById('currentDateTime').textContent = dateString;
+        }
+
+        // Collect students from all sources: database, localStorage, attendance records
+        let lastStudentFetchTime = 0;
+
+        async function collectAllStudents() {
+            const now = Date.now();
+            if (now - lastStudentFetchTime < 10000) { // Throttle student fetches to once per 10 seconds
+                // Return cached data if available
+                if (window.cachedStudents) {
+                    return window.cachedStudents;
+                }
+            }
+            lastStudentFetchTime = now;
+            const employeeMap = new Map(); // Use Map to avoid duplicates by ID
+
+            // 1. Collect from database
+            try {
+                const dbStudents = await fetch(`${API_BASE}/students/class/10`).then(r => r.json());
+                dbStudents.forEach(student => {
+                    const id = String(student.id || student.studentId || student.student_id || student.employeeId || student.employee_id);
+                    employeeMap.set(id, {
+                        id: id,
+                        name: student.name || student.fullName || student.studentName || student.employeeName || 'N/A',
+                        classSection: student.classSection || student.class_section || '10th',
+                        source: 'database'
+                    });
+                });
+            } catch (e) {
+                console.warn('Could not fetch students from database:', e);
+            }
+
+            // 2. Collect from localStorage
+            try {
+                const localStudents = JSON.parse(localStorage.getItem('students') || '[]');
+                localStudents.forEach(student => {
+                    const id = String(student.id || student.studentId || student.student_id || student.employeeId || student.employee_id);
+                    if (!employeeMap.has(id)) {
+                        employeeMap.set(id, {
+                            id: id,
+                            name: student.name || student.fullName || student.studentName || student.employeeName || 'N/A',
+                            classSection: student.classSection || student.class_section || '10th',
+                            source: 'localStorage'
+                        });
+                    }
+                });
+            } catch (e) {
+                console.warn('Could not load students from localStorage:', e);
+            }
+
+            // 3. Extract unique student IDs from attendance records
+            try {
+                let attendance = [];
+                try {
+                    attendance = await fetch(`${API_BASE}/attendance`).then(r => r.json());
+                } catch (e) {
+                    attendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+                }
+
+                attendance.forEach(record => {
+                    const id = String(record.studentId || record.student_id || record.employeeId || record.employee_id || record.id);
+                    if (id && !employeeMap.has(id)) {
+                        employeeMap.set(id, {
+                            id: id,
+                            name: `Student ${id}`, // Placeholder name for students only in attendance records
+                            source: 'attendance'
+                        });
+                    }
+                });
+            } catch (e) {
+                console.warn('Could not extract students from attendance records:', e);
+            }
+
+            // 4. Include sample data students (if any additional sources)
+            // This could be extended to include other sources like CSV files, etc.
+
+            // Convert Map to array
+            const students = Array.from(employeeMap.values());
+            window.cachedStudents = students; // Cache the results
+            return students;
+        }
+
+        let lastLoadTime = 0;
+
+        // Load records data
+        async function loadRecords() {
+            const now = Date.now();
+            if (now - lastLoadTime < 10000) { // Throttle to once per 10 seconds
+                return;
+            }
+            lastLoadTime = now;
+            try {
+                // Collect students from all sources
+                const totalEmployees = await collectAllStudents();
+
+                let attendance = [];
+                try {
+                    const attRes = await fetch(`${API_BASE}/attendance`);
+                    attendance = await attRes.json();
+                } catch (e) {
+                    attendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+                }
+
+                // Populate student filter with consolidated employees
+                const studentFilter = document.getElementById('studentFilter');
+                studentFilter.innerHTML = '<option value="">All Students</option>';
+                totalEmployees.forEach(employee => {
+                    const option = document.createElement('option');
+                    option.value = employee.id;
+                    option.textContent = `${employee.name} (ID: ${employee.id}, Class: ${employee.classSection})`;
+                    studentFilter.appendChild(option);
+                });
+
+                // Combine data
+                allRecords = attendance.map(record => {
+                    const student = totalEmployees.find(e =>
+                        String(e.id) === String(record.studentId || record.student_id || record.id)
+                    );
+                    return {
+                        ...record,
+                        studentName: student ? student.name : (record.studentName || record.student_name || 'Unknown'),
+                        studentId: record.studentId || record.student_id || record.id
+                    };
+                });
+
+                filteredRecords = [...allRecords];
+                renderRecordsTable();
+
+            } catch (error) {
+                console.error('Error loading records:', error);
+            }
+        }
+
+        function renderRecordsTable() {
+            const tbody = document.querySelector('#recordsTable tbody');
+            tbody.innerHTML = '';
+
+            // Sort by date descending
+            filteredRecords.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            filteredRecords.forEach(record => {
+                const tr = document.createElement('tr');
+
+                const date = new Date(record.date).toLocaleDateString();
+                const time = record.time || 'N/A';
+                const status = record.status || 'unknown';
+                const synced = record.synced ? 'Yes' : 'No';
+
+                let statusClass = '';
+                switch (status.toLowerCase()) {
+                    case 'present':
+                        statusClass = 'status-present';
+                        break;
+                    case 'late':
+                        statusClass = 'status-late';
+                        break;
+                    case 'absent':
+                        statusClass = 'status-absent';
+                        break;
+                }
+
+                const type = record.attendance_type || 'N/A';
+                tr.innerHTML = `
+                    <td>${date}</td>
+                    <td>${time}</td>
+                    <td>${record.studentName}</td>
+                    <td>${record.studentId}</td>
+                    <td><span class="status-badge ${statusClass}">${status.toUpperCase()}</span></td>
+                    <td>${type}</td>
+                    <td>${synced}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function applyFilters() {
+            const studentId = document.getElementById('studentFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+
+            filteredRecords = allRecords.filter(record => {
+                if (studentId && record.studentId !== studentId) return false;
+                if (status && record.status !== status) return false;
+                if (dateFrom && record.date < dateFrom) return false;
+                if (dateTo && record.date > dateTo) return false;
+                return true;
+            });
+
+            renderRecordsTable();
+        }
+
+        function clearFilters() {
+            document.getElementById('studentFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+            filteredRecords = [...allRecords];
+            renderRecordsTable();
+        }
+
+        function exportToExcel() {
+            const data = [
+                ['Date', 'Time', 'Student Name', 'Student ID', 'Status', 'Type', 'Synced'],
+                ...filteredRecords.map(r => [
+                    new Date(r.date).toLocaleDateString(),
+                    r.time || 'N/A',
+                    r.studentName,
+                    r.studentId,
+                    r.status || 'unknown',
+                    r.attendance_type || 'N/A',
+                    r.synced ? 'Yes' : 'No'
+                ])
+            ];
+
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Attendance Records');
+            XLSX.writeFile(wb, 'attendance-records.xlsx');
+        }
+
+        function generateReport() {
+            if (confirm('Download report as PDF? Click Cancel for Excel (.xlsx)')) {
+                exportToPDF();
+            } else {
+                exportToExcel();
+            }
+        }
+        function exportToPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+            const margin = 40;
+            let y = 40;
+
+            doc.setFontSize(18);
+            doc.text('Attendance Records Report', margin, y);
+            y += 25;
+
+            doc.setFontSize(11);
+            doc.text(`Generated: ${new Date().toLocaleString()}`, margin, y);
+            y += 20;
+
+            // Table headers
+            doc.setFontSize(10);
+            const headers = ['Date', 'Time', 'Student', 'ID', 'Status', 'Type'];
+            const colX = [margin, margin + 60, margin + 120, margin + 200, margin + 280, margin + 340];
+
+            headers.forEach((header, idx) => {
+                doc.text(header, colX[idx], y);
+            });
+            y += 15;
+
+            // Table rows
+            filteredRecords.slice(0, 50).forEach(record => {
+                const date = new Date(record.date).toLocaleDateString();
+                const time = record.time || 'N/A';
+                const name = record.studentName;
+                const id = record.studentId;
+                const status = record.status || 'unknown';
+                const type = record.attendance_type || 'N/A';
+
+                doc.text(date, colX[0], y);
+                doc.text(time, colX[1], y);
+                doc.text(name.substring(0, 15), colX[2], y);
+                doc.text(String(id), colX[3], y);
+                doc.text(status, colX[4], y);
+                doc.text(type, colX[5], y);
+                y += 12;
+
+                if (y > 750) {
+                    doc.addPage();
+                    y = margin;
+                }
+            });
+
+            doc.save('attendance-records.pdf');
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function () {
+            const userData = JSON.parse(localStorage.getItem('registeredUser'));
+            if (!userData) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            updateTime();
+            setInterval(updateTime, 1000);
+            loadRecords();
+
+            // Listen for attendance updates from other tabs
+            let lastStorageEvent = 0;
+            window.addEventListener('storage', function (e) {
+                if (e.key === 'attendanceUpdated') {
+                    const now = Date.now();
+                    if (now - lastStorageEvent < 10000) return; // Throttle storage events
+                    lastStorageEvent = now;
+                    console.log('Attendance updated in another tab, refreshing records...');
+                    loadRecords();
+                }
+            });
+        });
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('registeredUser');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+
+</html>

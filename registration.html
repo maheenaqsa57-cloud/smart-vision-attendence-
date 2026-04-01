@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration - Face Recognition Attendance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h3 {
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .sidebar-menu a i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            color: rgba(255, 255, 255, 0.7);
+            margin: 0;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .current-time {
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .three-dots-menu {
+            position: relative;
+        }
+
+        .three-dots-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .three-dots-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 10px 0;
+            min-width: 200px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .dropdown-item {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            transition: background 0.3s ease;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .registration-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 40px;
+            animation: fadeInUp 1s ease-out;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .registration-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .registration-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .registration-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 10px;
+            padding: 12px 15px;
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: white;
+            box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .form-control option {
+            color: white;
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .form-label {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        /* Photo upload removed: styles omitted */
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+            color: white;
+        }
+
+        .invalid-feedback {
+            color: #ff6b6b;
+            font-weight: 500;
+        }
+
+        .floating-shapes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 60px;
+            height: 60px;
+            top: 20%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .shape:nth-child(3) {
+            width: 100px;
+            height: 100px;
+            bottom: 10%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: static;
+                height: auto;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .registration-container {
+                margin: 20px;
+                padding: 20px;
+            }
+
+            .registration-header h2 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-camera me-2"></i>Smart Vision Attendance System for Student</h3>
+                <p>Attendance System</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="add_student.html"><i class="fas fa-user-plus"></i> Add Student</a></li>
+                <li><a href="registration.html" class="active"><i class="fas fa-id-card"></i> Register Student</a></li>
+                <li><a href="capture_face.html"><i class="fas fa-camera"></i> Capture Face</a></li>
+
+                <li><a href="manual_attendance.html"><i class="fas fa-edit"></i> Manual Attendance</a></li>
+                <li><a href="records.html"><i class="fas fa-database"></i> Records</a></li>
+                <li><a href="statistics.html"><i class="fas fa-chart-bar"></i> Statistics</a></li>
+                <li><a href="activity.html"><i class="fas fa-clock"></i> Activity</a></li>
+                <li><a href="history.html"><i class="fas fa-history"></i> History</a></li>
+                <li><a href="search_student.html"><i class="fas fa-search"></i> Search Student</a></li>
+                <li><a href="absent_notification.html"><i class="fas fa-envelope"></i> Absent Notification</a></li>
+
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-left">
+                    <h1>Student Registration</h1>
+                    <p id="currentDateTime">Loading...</p>
+                </div>
+                <div class="header-right">
+                    <div class="current-time" id="currentTime">00:00:00</div>
+                    <div class="three-dots-menu">
+                        <button class="three-dots-btn" onclick="toggleDropdown()">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <div class="dropdown-menu" id="dropdownMenu">
+                            <a href="#" class="dropdown-item" onclick="showProfile()">
+                                <i class="fas fa-user"></i> Account & Profile
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="showPerformance()">
+                                <i class="fas fa-chart-line"></i> Performance
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="showSettings()">
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="logout()">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container-fluid d-flex justify-content-center align-items-center min-vh-100">
+                <div class="row justify-content-center w-100">
+                    <div class="col-md-8 col-lg-6">
+                        <div class="registration-container">
+                            <div class="registration-header">
+                                <h2 id="formTitle"><i class="fas fa-user-plus me-2"></i>REGISTER FOR SMART VISION
+                                    ATTENDENCE</h2>
+                                <p id="formSubtitle">REGISTER FOR SMART VISION ATTENDENCE</p>
+                                <div class="mb-3">
+                                    <label for="studentSelect" class="form-label">Select Existing Student or Register
+                                        New</label>
+                                    <div class="d-flex gap-2 mb-2">
+                                        <select class="form-control" id="studentSelect"
+                                            onchange="handleStudentSelect()">
+                                            <option value="">Register New Student</option>
+                                        </select>
+                                        <button type="button" class="btn btn-outline-light"
+                                            onclick="registerNewStudent()" title="Register New Student">
+                                            <i class="fas fa-plus"></i> New
+                                        </button>
+                                    </div>
+                                    <small class="text-white-50">Select an existing student to edit their information,
+                                        or click "New" to register a new student.</small>
+                                </div>
+                            </div>
+                            <form id="registrationForm" enctype="multipart/form-data">
+                                <div class="mb-3">
+                                    <label for="studentId" class="form-label">Student ID (optional - auto-assigned if
+                                        empty)</label>
+                                    <input type="text" class="form-control" id="studentId">
+                                    <div class="invalid-feedback">Please enter a valid Student ID.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="fullName" class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="fullName" required>
+                                    <div class="invalid-feedback">Please enter your full name.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="classSection" class="form-label">Class/Section</label>
+                                    <input type="text" class="form-control" id="classSection"
+                                        placeholder="e.g., 10A, 12B" required>
+                                    <div class="invalid-feedback">Please enter your class and section.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="rollNumber" class="form-label">Roll Number</label>
+                                    <input type="number" class="form-control" id="rollNumber" required>
+                                    <div class="invalid-feedback">Please enter your roll number.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Parent Email</label>
+                                    <input type="email" class="form-control" id="email" required>
+                                    <div class="invalid-feedback" id="emailFeedback">Please enter a valid email address
+                                        where notification will be sent.
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="photo" class="form-label">Photo Upload</label>
+                                    <input type="file" class="form-control" id="photo" accept="image/*" required>
+                                    <div class="invalid-feedback">Please upload a photo.</div>
+                                    <small class="text-white-50">Upload a clear photo of your face for
+                                        recognition.</small>
+                                </div>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-user-plus me-2"></i>Register Now
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+            <script>
+                // Update time and date
+                function updateTime() {
+                    const now = new Date();
+                    const timeString = now.toLocaleTimeString();
+                    const dateString = now.toLocaleDateString();
+                    document.getElementById('currentTime').textContent = timeString;
+                    document.getElementById('currentDateTime').textContent = dateString;
+                }
+
+                // Toggle dropdown menu
+                function toggleDropdown() {
+                    const dropdown = document.getElementById('dropdownMenu');
+                    dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+                }
+
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function (event) {
+                    const dropdown = document.getElementById('dropdownMenu');
+                    const button = document.querySelector('.three-dots-btn');
+                    if (!button.contains(event.target) && !dropdown.contains(event.target)) {
+                        dropdown.style.display = 'none';
+                    }
+                });
+
+                // Placeholder functions for menu items
+                function showProfile() {
+                    alert('Profile functionality not implemented yet.');
+                }
+
+                function showPerformance() {
+                    alert('Performance functionality not implemented yet.');
+                }
+
+                function showSettings() {
+                    alert('Settings functionality not implemented yet.');
+                }
+
+                function logout() {
+                    if (confirm('Are you sure you want to logout?')) {
+                        window.location.href = 'login.html';
+                    }
+                }
+
+                // Initialize time update
+                setInterval(updateTime, 1000);
+                updateTime();
+
+                // Load students from database
+                let lastLoadTime = 0;
+                let cachedStudents = null;
+
+                async function loadStudents() {
+                    const now = Date.now();
+                    if (now - lastLoadTime < 10000) { // Throttle to once per 10 seconds
+                        // Use cached data if available
+                        if (cachedStudents) {
+                            populateStudentSelect(cachedStudents);
+                        }
+                        return;
+                    }
+                    lastLoadTime = now;
+                    try {
+                        const response = await fetch('http://localhost:5000/students');
+                        if (response.ok) {
+                            const students = await response.json();
+                            cachedStudents = students;
+                            populateStudentSelect(students);
+                        }
+                    } catch (error) {
+                        console.error('Error loading students:', error);
+                    }
+                }
+
+                function populateStudentSelect(students) {
+                    const select = document.getElementById('studentSelect');
+                    select.innerHTML = '<option value="">Register New Student</option>';
+                    students.forEach(student => {
+                        const option = document.createElement('option');
+                        option.value = student.id;
+                        option.textContent = `${student.name} (${student.id})`;
+                        select.appendChild(option);
+                    });
+                }
+
+                // Handle student selection
+                function handleStudentSelect() {
+                    const select = document.getElementById('studentSelect');
+                    const studentId = select.value;
+                    if (!studentId) {
+                        // Reset form for new student
+                        document.getElementById('registrationForm').reset();
+                        document.getElementById('studentId').value = '';
+                        return;
+                    }
+
+                    // Load student data for editing
+                    loadStudentData(studentId);
+                }
+
+                // Register new student function
+                function registerNewStudent() {
+                    // Reset the student select dropdown to "Register New Student"
+                    document.getElementById('studentSelect').value = '';
+                    // Reset form for new student
+                    document.getElementById('registrationForm').reset();
+                    document.getElementById('studentId').value = '';
+                    // Clear any validation states
+                    const inputs = document.querySelectorAll('#registrationForm .form-control');
+                    inputs.forEach(input => {
+                        input.classList.remove('is-invalid');
+                    });
+                    // Reset form title
+                    document.getElementById('formTitle').textContent = 'REGISTER FOR SMART VISION ATTENDENCE';
+                    document.getElementById('formSubtitle').textContent = 'REGISTER FOR SMART VISION ATTENDENCE';
+                }
+
+                // Load student data from database
+                async function loadStudentData(studentId) {
+                    try {
+                        const response = await fetch(`http://localhost:5000/student/${studentId}`);
+                        if (response.ok) {
+                            const student = await response.json();
+                            document.getElementById('studentId').value = student.id;
+                            document.getElementById('fullName').value = student.name;
+                            document.getElementById('classSection').value = student.classSection;
+                            document.getElementById('rollNumber').value = student.rollNumber;
+                            document.getElementById('email').value = student.email;
+                            // Note: Photo cannot be pre-filled in file input for security reasons
+                        }
+                    } catch (error) {
+                        console.error('Error loading student data:', error);
+                    }
+                }
+
+                // Load students on page load
+                document.addEventListener('DOMContentLoaded', function () {
+                    loadStudents();
+
+                    // Listen for student updates from other tabs
+                    let lastStorageEvent = 0;
+                    window.addEventListener('storage', function (e) {
+                        if (e.key === 'studentUpdated' || e.key === 'attendanceUpdated') {
+                            const now = Date.now();
+                            if (now - lastStorageEvent < 10000) return; // Throttle storage events
+                            lastStorageEvent = now;
+                            console.log('Student/attendance updated in another tab, refreshing student list...');
+                            loadStudents();
+                        }
+                    });
+                });
+
+                // Photo upload removed: preview functionality omitted
+
+                document.getElementById('registrationForm').addEventListener('submit', async function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const studentId = document.getElementById('studentId');
+                    const fullName = document.getElementById('fullName');
+                    const classSection = document.getElementById('classSection');
+                    const rollNumber = document.getElementById('rollNumber');
+                    const email = document.getElementById('email');
+                    const photo = document.getElementById('photo');
+                    const studentSelect = document.getElementById('studentSelect');
+
+                    let isValid = true;
+
+                    // Full Name validation
+                    if (fullName.value.trim() === '') {
+                        fullName.classList.add('is-invalid');
+                        isValid = false;
+                    } else {
+                        fullName.classList.remove('is-invalid');
+                    }
+
+                    // Class/Section validation
+                    if (classSection.value.trim() === '') {
+                        classSection.classList.add('is-invalid');
+                        isValid = false;
+                    } else {
+                        classSection.classList.remove('is-invalid');
+                    }
+
+                    // Roll Number validation
+                    if (rollNumber.value === '' || rollNumber.value <= 0) {
+                        rollNumber.classList.add('is-invalid');
+                        isValid = false;
+                    } else {
+                        rollNumber.classList.remove('is-invalid');
+                    }
+
+                    // Email validation
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(email.value)) {
+                        email.classList.add('is-invalid');
+                        isValid = false;
+                    } else {
+                        email.classList.remove('is-invalid');
+                    }
+
+                    // Photo validation (only required for new students)
+                    const isUpdating = studentSelect.value && studentSelect.value !== '';
+                    if (!isUpdating && !photo.files[0]) {
+                        photo.classList.add('is-invalid');
+                        isValid = false;
+                    } else {
+                        photo.classList.remove('is-invalid');
+                    }
+
+                    if (isValid) {
+                        const selectedStudentId = studentSelect.value;
+
+                        if (selectedStudentId && selectedStudentId !== '') {
+                            // Update existing student
+                            const updateData = {
+                                name: fullName.value,
+                                classSection: classSection.value,
+                                rollNumber: rollNumber.value,
+                                email: email.value
+                            };
+
+                            // Add photo if provided
+                            if (photo.files[0]) {
+                                try {
+                                    const photoData = await readFileAsDataURL(photo.files[0]);
+                                    updateData.photo = photoData;
+                                } catch (error) {
+                                    console.error('Error reading photo:', error);
+                                }
+                            }
+
+                            try {
+                                const response = await fetch(`http://localhost:5000/student/${selectedStudentId}`, {
+                                    method: 'PUT',
+                                    headers: {
+                                        'Content-Type': 'application/json'
+                                    },
+                                    body: JSON.stringify(updateData)
+                                });
+
+                                const data = await response.json();
+
+                                if (response.ok) {
+                                    alert('Student updated successfully!');
+                                    // Clear the form
+                                    document.getElementById('registrationForm').reset();
+                                    // Reload students dropdown
+                                    loadStudents();
+                                    // Notify other tabs that a student was updated
+                                    localStorage.setItem('studentUpdated', Date.now().toString());
+                                    // Reset form title
+                                    document.getElementById('formTitle').textContent = 'REGISTER FOR SMART VISION ATTENDENCE';
+                                    document.getElementById('formSubtitle').textContent = 'REGISTER FOR SMART VISION ATTENDENCE';
+                                } else {
+                                    alert(data.error || 'Update failed');
+                                }
+                            } catch (error) {
+                                console.error('Update error:', error);
+                                alert('Network error. Please try again.');
+                            }
+                        } else {
+                            // Register new student
+                            const formData = new FormData();
+                            if (studentId.value.trim()) {
+                                formData.append('studentId', studentId.value);
+                            }
+                            formData.append('fullName', fullName.value);
+                            formData.append('classSection', classSection.value);
+                            formData.append('rollNumber', rollNumber.value);
+                            formData.append('email', email.value);
+                            formData.append('photo', photo.files[0]);
+
+                            try {
+                                const response = await fetch('http://localhost:5000/register_student', {
+                                    method: 'POST',
+                                    body: formData
+                                });
+
+                                const data = await response.json();
+
+                                if (response.ok) {
+                                    alert('Student registered successfully!');
+                                    // Clear the form
+                                    document.getElementById('registrationForm').reset();
+                                    // Reload students dropdown
+                                    loadStudents();
+                                    // Notify other tabs that a student was added
+                                    localStorage.setItem('studentUpdated', Date.now().toString());
+                                } else {
+                                    alert(data.error || 'Registration failed');
+                                }
+                            } catch (error) {
+                                console.error('Registration error:', error);
+                                alert('Network error. Please try again.');
+                            }
+                        }
+                    }
+                });
+
+                // Helper function to read file as data URL
+                function readFileAsDataURL(file) {
+                    return new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(reader.result);
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+                }
+            </script>
+</body>
+
+</html>

@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Attendance - Face Recognition Attendance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h3 {
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .sidebar-menu a i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            color: rgba(255, 255, 255, 0.7);
+            margin: 0;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .current-time {
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .three-dots-menu {
+            position: relative;
+        }
+
+        .three-dots-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .three-dots-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 10px 0;
+            min-width: 200px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .dropdown-item {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            transition: background 0.3s ease;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .content-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .section-header .btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 8px 20px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .section-header .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .student-selection {
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            color: white;
+            padding: 12px 15px;
+        }
+
+        .form-control:focus {
+            background: rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: white;
+            box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .btn-outline-light {
+            border-color: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .btn-outline-light:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: white;
+        }
+
+        .camera-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            border-radius: 15px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        #cameraVideo {
+            width: 100%;
+            height: auto;
+            display: block;
+            min-height: 240px;
+            background: #000;
+        }
+
+        #photoPreview {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+            border-radius: 10px;
+            margin: 20px auto;
+            display: none;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .capture-toolbar {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn-capture {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        .btn-capture:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(78, 205, 196, 0.6);
+            color: white;
+        }
+
+        .btn-recognize {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-recognize:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+            color: white;
+        }
+
+        .floating-shapes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 60px;
+            height: 60px;
+            top: 20%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .shape:nth-child(3) {
+            width: 100px;
+            height: 100px;
+            bottom: 10%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .success-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            animation: slideUp 0.5s ease-out;
+            max-width: 500px;
+        }
+
+        .success-message i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .success-message h2 {
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .success-message p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        .success-message .btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 30px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .success-message .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translate(-50%, -50%) translateY(50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translate(-50%, -50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: static;
+                height: auto;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-camera me-2"></i>Smart Vision Attendance System for Student</h3>
+                <p>Attendance System</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="add_student.html"><i class="fas fa-user-plus"></i> Add Student</a></li>
+                <li><a href="registration.html"><i class="fas fa-id-card"></i> Register Student</a></li>
+                <li><a href="capture_face.html" class="active"><i class="fas fa-camera"></i> Capture Face</a></li>
+                <li><a href="manual_attendance.html"><i class="fas fa-edit"></i> Manual Attendance</a></li>
+                <li><a href="records.html"><i class="fas fa-database"></i> Records</a></li>
+                <li><a href="statistics.html"><i class="fas fa-chart-bar"></i> Statistics</a></li>
+                <li><a href="activity.html"><i class="fas fa-clock"></i> Activity</a></li>
+                <li><a href="history.html"><i class="fas fa-history"></i> History</a></li>
+                <li><a href="search_student.html"><i class="fas fa-search"></i> Search Student</a></li>
+                <li><a href="absent_notification.html"><i class="fas fa-envelope"></i> Absent Notification</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-left">
+                    <h1>Face Capture Attendance</h1>
+                    <p id="currentDateTime">Loading...</p>
+                    <small style="color: rgba(255,255,255,0.7);"><i class="fas fa-camera me-1"></i>Face-verified
+                        attendance marking</small>
+                </div>
+                <div class="header-right">
+                    <div class="current-time" id="currentTime">00:00:00</div>
+                    <div class="three-dots-menu">
+                        <button class="three-dots-btn" onclick="toggleDropdown()">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <div class="dropdown-menu" id="dropdownMenu">
+                            <a href="#" class="dropdown-item" onclick="showProfile()">
+                                <i class="fas fa-user"></i> Account & Profile
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="showPerformance()">
+                                <i class="fas fa-chart-line"></i> Performance
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="showSettings()">
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="logout()">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Selection Section -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h2>Student Selection</h2>
+                </div>
+                <div class="alert alert-info"
+                    style="background: rgba(23, 162, 184, 0.2); border: 1px solid rgba(23, 162, 184, 0.3); color: white; margin-bottom: 20px;">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Face-Verified Attendance:</strong> Select a student from the list and capture their photo
+                    for biometric verification. Attendance will be marked automatically upon successful capture.
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="studentId" class="form-label">Student ID</label>
+                            <input type="text" class="form-control" id="studentId" placeholder="Enter Student ID"
+                                required>
+                            <small class="form-text" style="color: rgba(255,255,255,0.7);">
+                                <i class="fas fa-id-card me-1"></i>Enter the student's ID
+                            </small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="studentName" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="studentName" placeholder="Enter Student Name"
+                                required>
+                            <small class="form-text" style="color: rgba(255,255,255,0.7);">
+                                <i class="fas fa-user me-1"></i>Enter the student's full name
+                            </small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="studentClass" class="form-label">Class</label>
+                            <input type="text" class="form-control" id="studentClass" placeholder="Enter Class"
+                                required>
+                            <small class="form-text" style="color: rgba(255,255,255,0.7);">
+                                <i class="fas fa-graduation-cap me-1"></i>Enter the student's class/section
+                            </small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="button" class="btn btn-outline-light" onclick="loadStudent()">
+                            <i class="fas fa-search me-2"></i>Load Student
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Camera Section -->
+            <div class="content-section">
+                <div class="section-header">
+                    <h2>Camera Capture</h2>
+                    <button class="btn" onclick="toggleCamera()">
+                        <i class="fas fa-camera me-2"></i>Start Camera
+                    </button>
+                </div>
+
+                <div class="alert alert-info"
+                    style="background: rgba(23, 162, 184, 0.2); border: 1px solid rgba(23, 162, 184, 0.3); color: white; margin-bottom: 20px;">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Camera Requirements:</strong> Please allow camera permissions when prompted. For best
+                    results, use a modern browser like Chrome, Firefox, or Edge. If camera doesn't start, check that no
+                    other application is using the camera.
+                </div>
+
+                <div id="faceRecognitionStatus" class="alert alert-info py-2 mb-3"
+                    style="background: rgba(255, 193, 7, 0.2); border: 1px solid rgba(255, 193, 7, 0.3); color: white;">
+                    <i class="fas fa-spinner fa-spin me-2"></i>Checking face recognition status...
+                </div>
+
+                <div class="camera-container" id="cameraContainer" style="display: none;">
+                    <video id="cameraVideo" autoplay playsinline muted></video>
+                </div>
+
+                <div class="capture-toolbar" id="captureToolbar" style="display: none;">
+                    <button class="btn-capture" onclick="capturePhoto()">
+                        <i class="fas fa-camera me-2"></i>Capture Photo
+                    </button>
+                    <button class="btn btn-outline-light" onclick="retakePhoto()">
+                        <i class="fas fa-redo me-2"></i>Retake
+                    </button>
+                </div>
+
+                <img id="photoPreview" alt="Captured Photo">
+
+                <div class="text-center mt-4">
+                    <button type="button" class="btn btn-recognize" id="submitBtn" disabled>
+                        <i class="fas fa-check me-2"></i>Mark Attendance
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5000';
+
+        // Update current time and date
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            const dateString = now.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            document.getElementById('currentTime').textContent = timeString;
+            document.getElementById('currentDateTime').textContent = dateString;
+        }
+
+        // Toggle dropdown menu
+        function toggleDropdown() {
+            const dropdown = document.getElementById('dropdownMenu');
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (event) {
+            const dropdown = document.getElementById('dropdownMenu');
+            const button = event.target.closest('.three-dots-btn');
+            if (!button && !event.target.closest('.dropdown-menu')) {
+                dropdown.style.display = 'none';
+            }
+        });
+
+        // Dropdown menu functions
+        function showProfile() {
+            alert('Account & Profile feature would be implemented here.');
+            document.getElementById('dropdownMenu').style.display = 'none';
+        }
+
+        function showPerformance() {
+            alert('Performance feature would be implemented here.');
+            document.getElementById('dropdownMenu').style.display = 'none';
+        }
+
+        function showSettings() {
+            alert('Settings feature would be implemented here.');
+            document.getElementById('dropdownMenu').style.display = 'none';
+        }
+
+        // Show alert function
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Check if running on HTTPS
+        function checkHTTPS() {
+            if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                showAlert('Warning: Camera access works best with HTTPS. Some browsers may block camera access on HTTP sites.', 'warning');
+                return false;
+            }
+            return true;
+        }
+
+        // Check backend health and face recognition status
+        async function checkBackendHealth() {
+            try {
+                const response = await fetch(`${API_BASE}/health`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+
+                if (response.ok) {
+                    const health = await response.json();
+                    console.log('Backend health:', health);
+
+                    // Update face recognition status indicator
+                    updateFaceRecognitionStatus(health.face_recognition);
+
+                    return health;
+                } else {
+                    console.error('Backend health check failed');
+                    showAlert('Backend server is not responding. Please check if the server is running.', 'error');
+                    return null;
+                }
+            } catch (error) {
+                console.error('Error checking backend health:', error);
+                showAlert('Cannot connect to backend server. Please ensure the Flask server is running on port 5000.', 'error');
+                return null;
+            }
+        }
+
+        // Update face recognition status indicator
+        function updateFaceRecognitionStatus(available) {
+            const statusIndicator = document.getElementById('faceRecognitionStatus');
+            if (statusIndicator) {
+                if (available) {
+                    statusIndicator.innerHTML = '<i class="fas fa-check-circle text-success"></i> Face Recognition: Available';
+                    statusIndicator.className = 'alert alert-success py-2 mb-3';
+                } else {
+                    statusIndicator.innerHTML = '<i class="fas fa-exclamation-triangle text-warning"></i> Face Recognition: Not Available (Manual mode only)';
+                    statusIndicator.className = 'alert alert-warning py-2 mb-3';
+                }
+            }
+        }
+
+        // Load student details based on entered ID
+        async function loadStudent() {
+            const studentId = document.getElementById('studentId').value.trim();
+
+            if (!studentId) {
+                showAlert('Please enter a Student ID first.', 'warning');
+                return;
+            }
+
+            try {
+                // First check backend health
+                const health = await checkBackendHealth();
+                if (!health) {
+                    showAlert('Backend server is not available. Please check if the server is running.', 'error');
+                    return;
+                }
+
+                const response = await fetch(`${API_BASE}/student/${studentId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+
+                if (response.ok) {
+                    const student = await response.json();
+                    document.getElementById('studentName').value = student.name;
+                    document.getElementById('studentClass').value = student.classSection;
+                    showAlert('Student details loaded successfully!', 'success');
+                } else if (response.status === 404) {
+                    showAlert('Student not found. Please check the ID and try again.', 'warning');
+                } else {
+                    console.error('Failed to load student:', response.status, response.statusText);
+                    showAlert('Failed to load student details. Please check the backend server.', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading student:', error);
+                showAlert('Network error while loading student. Please check your connection and try again.', 'error');
+            }
+        }
+
+        // Load students from database and populate select (kept for compatibility)
+        let lastLoadTime = 0;
+
+        async function loadStudents() {
+            const now = Date.now();
+            if (now - lastLoadTime < 10000) { // Throttle to once per 10 seconds
+                return;
+            }
+            lastLoadTime = now;
+            try {
+                // First check backend health
+                const health = await checkBackendHealth();
+                if (!health) {
+                    showAlert('Backend server is not available. Please check if the server is running.', 'error');
+                    return;
+                }
+
+                const response = await fetch(`${API_BASE}/students`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+
+                if (response.ok) {
+                    const students = await response.json();
+                    if (students.length === 0) {
+                        showAlert('No students found in the database. Please add students before capturing attendance.', 'info');
+                    } else {
+                        showAlert(`Successfully loaded ${students.length} students from database.`, 'success');
+                    }
+                } else {
+                    console.error('Failed to load students:', response.status, response.statusText);
+                    showAlert('Failed to load students from database. Please check the backend server.', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading students:', error);
+                showAlert('Network error while loading students. Please check your connection and try again.', 'error');
+            }
+        }
+
+        // Camera variables
+        let stream = null;
+
+        // Toggle camera on/off
+        async function toggleCamera() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showAlert('Camera access is not supported in this browser. Please use a modern browser like Chrome, Firefox, or Edge.', 'error');
+                return;
+            }
+
+            const cameraContainer = document.getElementById('cameraContainer');
+            const cameraVideo = document.getElementById('cameraVideo');
+            const captureToolbar = document.getElementById('captureToolbar');
+            const photoPreview = document.getElementById('photoPreview');
+
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+                cameraContainer.style.display = 'none';
+                captureToolbar.style.display = 'none';
+                photoPreview.style.display = 'none';
+                document.querySelector('.section-header .btn').innerHTML = '<i class="fas fa-camera me-2"></i>Start Camera';
+            } else {
+                try {
+                    console.log('Requesting camera access...');
+                    const constraints = {
+                        video: true,
+                        audio: false
+                    };
+
+                    stream = await navigator.mediaDevices.getUserMedia(constraints);
+                    console.log('Camera access granted');
+                    cameraVideo.srcObject = stream;
+
+                    await cameraVideo.play();
+
+                    await new Promise((resolve, reject) => {
+                        const timeout = setTimeout(() => {
+                            reject(new Error('Video load timeout'));
+                        }, 10000);
+
+                        cameraVideo.onloadedmetadata = () => {
+                            clearTimeout(timeout);
+                            console.log('Video metadata loaded');
+                            resolve();
+                        };
+
+                        cameraVideo.onerror = () => {
+                            clearTimeout(timeout);
+                            reject(new Error('Video load error'));
+                        };
+                    });
+
+                    cameraContainer.style.display = 'block';
+                    captureToolbar.style.display = 'flex';
+                    document.querySelector('.section-header .btn').innerHTML = '<i class="fas fa-stop me-2"></i>Stop Camera';
+                    showAlert('Camera started successfully!', 'success');
+                } catch (error) {
+                    console.error('Error accessing camera:', error);
+                    let errorMessage = 'Unable to access camera. ';
+
+                    if (error.name === 'NotAllowedError') {
+                        errorMessage += 'Please allow camera permissions and try again.';
+                    } else if (error.name === 'NotFoundError') {
+                        errorMessage += 'No camera device found.';
+                    } else if (error.name === 'NotReadableError') {
+                        errorMessage += 'Camera is already in use by another application.';
+                    } else if (error.name === 'OverconstrainedError') {
+                        errorMessage += 'Camera constraints cannot be satisfied.';
+                    } else if (error.name === 'SecurityError') {
+                        errorMessage += 'Camera access blocked due to security restrictions. Please use HTTPS or localhost.';
+                    } else {
+                        errorMessage += 'Please check your camera and try again.';
+                    }
+
+                    showAlert(errorMessage, 'error');
+                }
+            }
+        }
+
+        // Capture photo from camera
+        function capturePhoto() {
+            const cameraVideo = document.getElementById('cameraVideo');
+            const photoPreview = document.getElementById('photoPreview');
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+
+            canvas.width = cameraVideo.videoWidth;
+            canvas.height = cameraVideo.videoHeight;
+            context.drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
+
+            const imageDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            photoPreview.src = imageDataUrl;
+            photoPreview.style.display = 'block';
+
+            document.getElementById('submitBtn').disabled = false;
+
+            showAlert('Photo captured successfully!', 'success');
+        }
+
+        // Retake photo
+        function retakePhoto() {
+            const photoPreview = document.getElementById('photoPreview');
+            photoPreview.style.display = 'none';
+            photoPreview.src = '';
+
+            document.getElementById('submitBtn').disabled = true;
+        }
+
+        // Submit Attendance button
+        document.getElementById('submitBtn').addEventListener('click', async () => {
+            const photoPreview = document.getElementById('photoPreview');
+            const submitBtn = document.getElementById('submitBtn');
+
+            const studentId = document.getElementById('studentId').value.trim();
+            const studentName = document.getElementById('studentName').value.trim();
+            const studentClass = document.getElementById('studentClass').value.trim();
+
+            if (!studentId || !studentName || !studentClass) {
+                showAlert('Please fill in all student details (ID, Name, Class).', 'warning');
+                return;
+            }
+
+            if (!photoPreview.src || photoPreview.style.display === 'none') {
+                showAlert('Photo capture is required.', 'warning');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Recording...';
+
+            try {
+                const response = await fetch(`${API_BASE}/recognize`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        student_id: studentId,
+                        image: photoPreview.src,
+                        status: 'present',
+                        date: new Date().toISOString().split('T')[0],
+                        timestamp: new Date().toISOString()
+                    })
+                });
+
+                const result = await response.json();
+                console.log('Attendance API response:', response.status, result);
+
+                if (response.ok) {
+                    // Check if attendance was recorded successfully
+                    if (result.recognized !== false) {
+                        console.log('Attendance recorded successfully for student:', studentId);
+                        showAttendanceSuccess(studentName, studentId, result);
+
+                        // Reset form after successful submission
+                        setTimeout(() => {
+                            document.getElementById('studentId').value = '';
+                            document.getElementById('studentName').value = '';
+                            document.getElementById('studentClass').value = '';
+                            retakePhoto();
+
+                            // Trigger storage event to refresh other tabs
+                            localStorage.setItem('attendanceUpdated', Date.now().toString());
+                            localStorage.removeItem('attendanceUpdated');
+                        }, 3000);
+                    } else {
+                        showAlert(`Face recognition failed: ${result.message || 'Unknown error'}`, 'warning');
+                    }
+                } else {
+                    showAlert(`Failed to record attendance: ${result.error || 'Server error'}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error recording attendance:', error);
+                showAlert('Network error. Please check server connection and try again.', 'error');
+            } finally {
+                // Re-enable the button
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-check me-2"></i>Mark Attendance';
+            }
+        });
+
+        // Success message overlay
+        function showAttendanceSuccess(studentName, studentId, result) {
+            const overlay = document.createElement('div');
+            overlay.id = 'successOverlay';
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 9999;
+                animation: fadeIn 0.3s ease-in;
+            `;
+
+            const timestamp = result.timestamp ? new Date(result.timestamp).toLocaleString() : new Date().toLocaleString();
+            const status = result.status || 'present';
+
+            overlay.innerHTML = `
+                <div class="success-message">
+                    <i class="fas fa-check-circle"></i>
+                    <h2>Attendance Recorded Successfully!</h2>
+                    <p style="font-size: 1.3rem; font-weight: bold; color: #28a745; margin: 20px 0;">
+                        ${studentName} is ${status.toUpperCase()}
+                    </p>
+                    <div style="text-align: left; margin: 20px 0; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                        <p><strong>Student ID:</strong> ${studentId}</p>
+                        <p><strong>Student Name:</strong> ${studentName}</p>
+                        <p><strong>Status:</strong> <span style="color: #28a745; font-weight: bold;">${status.toUpperCase()}</span></p>
+                        <p><strong>Time:</strong> ${timestamp}</p>
+                        <p><strong>Attendance Type:</strong> Face Capture & Manual Marking</p>
+                        <p><strong>Recorded in Database:</strong> <span style="color: #28a745; font-weight: bold;">✓ YES</span></p>
+                    </div>
+                    <p style="font-size: 0.9rem; color: rgba(255,255,255,0.8); margin-bottom: 20px;">
+                        This attendance record has been saved and will appear in History and Records.
+                    </p>
+                    <button onclick="closeSuccessMessage()" class="btn">
+                        <i class="fas fa-times me-2"></i>Close
+                    </button>
+                </div>
+            `;
+
+            document.body.appendChild(overlay);
+
+            // Auto-refresh history and records after attendance recording
+            setTimeout(() => {
+                // Trigger history update if on history page
+                if (window.location.pathname.includes('history.html')) {
+                    if (typeof loadAttendanceHistory === 'function') {
+                        loadAttendanceHistory();
+                    }
+                }
+                // Trigger records update if on records page
+                if (window.location.pathname.includes('records.html')) {
+                    if (typeof loadRecords === 'function') {
+                        loadRecords();
+                    }
+                }
+            }, 1000);
+
+            setTimeout(() => {
+                closeSuccessMessage();
+            }, 8000); // Extended timeout for better visibility
+        }
+
+        function closeSuccessMessage() {
+            const overlay = document.getElementById('successOverlay');
+            if (overlay) {
+                overlay.style.animation = 'fadeOut 0.3s ease-out';
+                setTimeout(() => {
+                    overlay.remove();
+                }, 300);
+            }
+        }
+
+        // Logout function
+        function logout() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            localStorage.removeItem('registeredUser');
+            window.location.href = 'index.html';
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function () {
+            const userData = JSON.parse(localStorage.getItem('registeredUser'));
+            if (!userData) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            updateTime();
+            setInterval(updateTime, 1000);
+
+            loadStudents();
+
+            // Listen for student/attendance updates from other tabs
+            let lastStorageEvent = 0;
+            window.addEventListener('storage', function (e) {
+                if (e.key === 'studentUpdated' || e.key === 'attendanceUpdated') {
+                    const now = Date.now();
+                    if (now - lastStorageEvent < 10000) return; // Throttle storage events
+                    lastStorageEvent = now;
+                    console.log('Student/attendance updated in another tab, refreshing data...');
+                    // Refresh student list if needed
+                    loadStudents();
+                }
+            });
+        });
+    </script>
+
+    <style>
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0;
+            }
+        }
+    </style>
+</body>
+
+</html>

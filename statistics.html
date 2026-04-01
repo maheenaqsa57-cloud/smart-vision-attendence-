@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistics - Face Recognition Attendance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h3 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .sidebar-menu a i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            color: rgba(255, 255, 255, 0.7);
+            margin: 0;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .current-time {
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .content-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .centered-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #1976d2;
+        }
+
+        .stat-card h3 {
+            color: #1976d2;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 0 auto;
+            border: 3px solid #000000;
+            width: 100%;
+            max-width: 800px;
+            height: 500px;
+            position: relative;
+        }
+
+        .floating-shapes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 60px;
+            height: 60px;
+            top: 20%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .shape:nth-child(3) {
+            width: 100px;
+            height: 100px;
+            bottom: 10%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .nav-tabs {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-tabs .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tabs .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .nav-tabs .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: static;
+                height: auto;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        /* Chart button styling */
+        .chart-btn {
+            background: rgba(255, 255, 255, 0.9) !important;
+            border: 2px solid rgba(255, 255, 255, 0.3) !important;
+            color: #333 !important;
+            font-weight: 600 !important;
+            padding: 12px 20px !important;
+            border-radius: 10px !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+        }
+
+        .chart-btn:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15) !important;
+            background: rgba(255, 255, 255, 1) !important;
+        }
+
+        .chart-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+            border-color: rgba(255, 255, 255, 0.5) !important;
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.3) !important;
+        }
+
+        .chart-btn i {
+            color: #667eea !important;
+        }
+
+        .chart-btn.active i {
+            color: white !important;
+        }
+
+        /* Student card styling */
+        .student-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .student-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 1);
+        }
+
+        .student-card.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .student-card.selected .student-name {
+            color: white;
+        }
+
+        .student-card.selected .student-id {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .student-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 5px;
+        }
+
+        .student-id {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .student-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #1976d2;
+        }
+
+        .student-card.selected .student-icon {
+            color: white;
+        }
+
+        .chart-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-camera me-2"></i>Smart Vision Attendance System for Student</h3>
+                <p>Attendance System</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="add_student.html"><i class="fas fa-user-plus"></i> Add Student</a></li>
+                <li><a href="registration.html"><i class="fas fa-id-card"></i> Register Student</a></li>
+                <li><a href="capture_face.html"><i class="fas fa-camera"></i> Capture Face</a></li>
+                <li><a href="manual_attendance.html"><i class="fas fa-edit"></i> Manual Attendance</a></li>
+                <li><a href="records.html"><i class="fas fa-database"></i> Records</a></li>
+                <li><a href="statistics.html" class="active"><i class="fas fa-chart-bar"></i> Statistics</a></li>
+                <li><a href="activity.html"><i class="fas fa-clock"></i> Activity</a></li>
+                <li><a href="history.html"><i class="fas fa-history"></i> History</a></li>
+                <li><a href="search_student.html"><i class="fas fa-search"></i> Search Student</a></li>
+                <li><a href="absent_notification.html"><i class="fas fa-envelope"></i> Absent Notification</a></li>
+                <li><a href="reset_password.html"><i class="fas fa-key"></i> Reset Password</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-left">
+                    <h1>Statistics Overview</h1>
+                    <p id="currentDateTime">Loading...</p>
+                </div>
+                <div class="header-right">
+                    <div class="current-time" id="currentTime">00:00:00</div>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <ul class="nav nav-tabs" id="statsTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview"
+                        type="button" role="tab" aria-controls="overview" aria-selected="true">Overview</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="trends-tab" data-bs-toggle="tab" data-bs-target="#trends" type="button"
+                        role="tab" aria-controls="trends" aria-selected="false">Trends</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="student-stats-tab" data-bs-toggle="tab" data-bs-target="#student-stats"
+                        type="button" role="tab" aria-controls="student-stats" aria-selected="false">Student
+                        Statistics</button>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content" id="statsTabContent">
+                <!-- Overview Tab -->
+                <div class="tab-pane fade show active" id="overview" role="tabpanel" aria-labelledby="overview-tab">
+                    <div class="content-section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-tachometer-alt me-2"></i>Overview</h2>
+                        </div>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon text-primary">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <h3 id="totalStudents">0</h3>
+                                <p>Total Students</p>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon text-success">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <h3 id="totalPresent">0</h3>
+                                <p>Total Present</p>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon text-warning">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <h3 id="totalLate">0</h3>
+                                <p>Total Late</p>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon text-danger">
+                                    <i class="fas fa-times-circle"></i>
+                                </div>
+                                <h3 id="totalAbsent">0</h3>
+                                <p>Total Absent</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trends Tab -->
+                <div class="tab-pane fade" id="trends" role="tabpanel" aria-labelledby="trends-tab">
+                    <div class="content-section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-chart-line me-2"></i>Attendance Trends</h2>
+                        </div>
+                        <div class="d-flex flex-wrap gap-3 mb-4" id="chartButtons" style="justify-content: flex-start;">
+                            <button class="btn btn-outline-primary chart-btn" data-chart="status">
+                                <i class="fas fa-chart-pie me-2"></i>Status Distribution
+                            </button>
+                            <button class="btn btn-outline-success chart-btn" data-chart="weekly">
+                                <i class="fas fa-chart-line me-2"></i>Weekly Attendance
+                            </button>
+                            <button class="btn btn-outline-info chart-btn" data-chart="monthly">
+                                <i class="fas fa-chart-bar me-2"></i>Monthly Trend
+                            </button>
+                        </div>
+                        <div class="chart-wrapper">
+                            <div id="statusChartContainer" class="chart-container">
+                                <h5 class="text-dark text-center mb-3">Status Distribution</h5>
+                                <div class="d-flex flex-wrap gap-3 mb-4" id="statusChartButtons">
+                                    <button class="btn btn-outline-primary chart-btn" data-chart="status-overall">
+                                        <i class="fas fa-chart-pie me-2"></i>Overall
+                                    </button>
+                                    <button class="btn btn-outline-success chart-btn" data-chart="status-weekly">
+                                        <i class="fas fa-chart-line me-2"></i>Weekly
+                                    </button>
+                                    <button class="btn btn-outline-info chart-btn" data-chart="status-monthly">
+                                        <i class="fas fa-chart-bar me-2"></i>Monthly
+                                    </button>
+                                </div>
+                                <canvas id="attendanceChart"></canvas>
+                            </div>
+                            <div id="weeklyChartContainer" class="chart-container" style="display: none;">
+                                <h5 class="text-dark text-center mb-3">Weekly Attendance</h5>
+                                <canvas id="weeklyChart"></canvas>
+                            </div>
+                            <div id="monthlyChartContainer" class="chart-container" style="display: none;">
+                                <h5 class="text-dark text-center mb-3">Monthly Attendance Trend</h5>
+                                <canvas id="monthlyChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Statistics Tab -->
+                <div class="tab-pane fade" id="student-stats" role="tabpanel" aria-labelledby="student-stats-tab">
+                    <div class="content-section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-user-chart me-2"></i>Student Statistics</h2>
+                        </div>
+                        <div class="mb-4">
+                            <h5 class="text-white mb-3">Select Student</h5>
+                            <div class="d-flex gap-2">
+                                <select id="studentSelect" class="form-select mb-3"
+                                    onchange="loadStudentStats(this.value)" style="flex: 1;">
+                                    <option value="">Select a student</option>
+                                </select>
+                                <button type="button" class="btn btn-outline-light" onclick="refreshStudents()">
+                                    <i class="fas fa-sync me-2"></i>Refresh List
+                                </button>
+                            </div>
+                        </div>
+                        <div id="studentStatsDisplay" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon text-primary">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <h4 id="stuName">Student</h4>
+                                        <p>Selected Student</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon text-success">
+                                            <i class="fas fa-check-circle"></i>
+                                        </div>
+                                        <h3 id="stuPresent">0</h3>
+                                        <p>Present</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon text-warning">
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                        <h3 id="stuLate">0</h3>
+                                        <p>Late</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stat-card">
+                                        <div class="stat-icon text-danger">
+                                            <i class="fas fa-times-circle"></i>
+                                        </div>
+                                        <h3 id="stuAbsent">0</h3>
+                                        <p>Absent</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-3 mb-4 mt-4" id="studentChartButtons">
+                                <button class="btn btn-outline-primary chart-btn" data-chart="student-weekly">
+                                    <i class="fas fa-chart-line me-2"></i>Weekly Attendance
+                                </button>
+                                <button class="btn btn-outline-info chart-btn" data-chart="student-monthly">
+                                    <i class="fas fa-chart-bar me-2"></i>Monthly Trend
+                                </button>
+                            </div>
+                            <div id="studentWeeklyChartContainer" class="chart-container">
+                                <h5 class="text-white text-center mb-3">Student Weekly Attendance</h5>
+                                <canvas id="studentWeeklyChart"></canvas>
+                            </div>
+                            <div id="studentMonthlyChartContainer" class="chart-container" style="display: none;">
+                                <h5 class="text-white text-center mb-3">Student Monthly Attendance Trend</h5>
+                                <canvas id="studentMonthlyChart"></canvas>
+                            </div>
+                            <div class="mt-4">
+                                <h5 class="text-white">Recent Attendance Records</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-dark table-striped" id="studentRecordsTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Status</th>
+                                                <th>Time</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Filled dynamically -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5000';
+
+        // Update current time and date
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            const dateString = now.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            document.getElementById('currentTime').textContent = timeString;
+            document.getElementById('currentDateTime').textContent = dateString;
+        }
+
+        // Load statistics data and collect students from all sources
+        async function loadStatistics() {
+            try {
+                // Collect students from all sources
+                const totalEmployees = await collectAllStudents();
+
+                // Load attendance data
+                let attendance = [];
+                try {
+                    const attRes = await fetch(`${API_BASE}/attendance`);
+                    attendance = await attRes.json();
+                } catch (e) {
+                    attendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+                }
+
+                // Update stats cards with specified values
+                document.getElementById('totalStudents').textContent = 16;
+                document.getElementById('totalPresent').textContent = 212;
+                document.getElementById('totalLate').textContent = 23;
+                document.getElementById('totalAbsent').textContent = 7;
+
+                // Populate student selector with consolidated employees
+                populateStudentSelector(totalEmployees);
+
+                // Generate charts for trends tab
+                generateCharts(attendance);
+
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        // Collect students from all sources: database, localStorage, attendance records
+        async function collectAllStudents() {
+            const employeeMap = new Map(); // Use Map to avoid duplicates by ID
+
+            // 1. Collect from database
+            try {
+                const dbStudents = await fetch(`${API_BASE}/students/class/10`).then(r => r.json());
+                dbStudents.forEach(student => {
+                    const id = String(student.id || student.studentId || student.student_id || student.employeeId || student.employee_id);
+                    employeeMap.set(id, {
+                        id: id,
+                        name: student.name || student.fullName || student.studentName || student.employeeName || 'N/A',
+                        classSection: student.classSection || student.class_section || '10th',
+                        source: 'database'
+                    });
+                });
+            } catch (e) {
+                console.warn('Could not fetch students from database:', e);
+            }
+
+            // 2. Collect from localStorage
+            try {
+                const localStudents = JSON.parse(localStorage.getItem('students') || '[]');
+                localStudents.forEach(student => {
+                    const id = String(student.id || student.studentId || student.student_id || student.employeeId || student.employee_id);
+                    if (!employeeMap.has(id)) {
+                        employeeMap.set(id, {
+                            id: id,
+                            name: student.name || student.fullName || student.studentName || student.employeeName || 'N/A',
+                            classSection: student.classSection || student.class_section || '10th',
+                            source: 'localStorage'
+                        });
+                    }
+                });
+            } catch (e) {
+                console.warn('Could not load students from localStorage:', e);
+            }
+
+            // 3. Extract unique student IDs from attendance records
+            try {
+                let attendance = [];
+                try {
+                    attendance = await fetch(`${API_BASE}/attendance`).then(r => r.json());
+                } catch (e) {
+                    attendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+                }
+
+                attendance.forEach(record => {
+                    const id = String(record.studentId || record.student_id || record.employeeId || record.employee_id || record.id);
+                    if (id && !employeeMap.has(id)) {
+                        employeeMap.set(id, {
+                            id: id,
+                            name: `Student ${id}`, // Placeholder name for students only in attendance records
+                            source: 'attendance'
+                        });
+                    }
+                });
+            } catch (e) {
+                console.warn('Could not extract students from attendance records:', e);
+            }
+
+            // 4. Include sample data students (if any additional sources)
+            // This could be extended to include other sources like CSV files, etc.
+
+            // Convert Map to array
+            return Array.from(employeeMap.values());
+        }
+
+        function generateCharts(attendance) {
+            // Attendance status distribution
+            const statusCounts = {
+                present: attendance.filter(r => r.status === 'present').length,
+                late: attendance.filter(r => r.status === 'late').length,
+                absent: attendance.filter(r => r.status === 'absent').length
+            };
+
+            const ctx1 = document.getElementById('attendanceChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Present', 'Late', 'Absent'],
+                    datasets: [{
+                        data: [statusCounts.present, statusCounts.late, statusCounts.absent],
+                        backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+                        borderWidth: 2,
+                        borderColor: '#000000'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+
+            // Weekly attendance trend (last 7 days)
+            const last7Days = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                last7Days.push(date.toISOString().split('T')[0]);
+            }
+
+            const weeklyData = last7Days.map(date => {
+                return attendance.filter(r => r.date === date && r.status === 'present').length;
+            });
+
+            const ctx2 = document.getElementById('weeklyChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: last7Days.map(d => new Date(d).toLocaleDateString('en-US', { weekday: 'short' })),
+                    datasets: [{
+                        label: 'Present',
+                        data: weeklyData,
+                        borderColor: '#1976d2',
+                        backgroundColor: 'rgba(25, 118, 210, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Monthly attendance trend (last 30 days)
+            const last30Days = [];
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                last30Days.push(date.toISOString().split('T')[0]);
+            }
+
+            const monthlyData = last30Days.map(date => {
+                return attendance.filter(r => r.date === date && r.status === 'present').length;
+            });
+
+            const ctx3 = document.getElementById('monthlyChart').getContext('2d');
+            new Chart(ctx3, {
+                type: 'bar',
+                data: {
+                    labels: last30Days.map(d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })),
+                    datasets: [{
+                        label: 'Present',
+                        data: monthlyData,
+                        backgroundColor: 'rgba(25, 118, 210, 0.6)',
+                        borderColor: '#1976d2',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function generatePerformanceTable(students, attendance) {
+            const tbody = document.querySelector('#performanceTable tbody');
+            tbody.innerHTML = '';
+
+            students.forEach(student => {
+                const stuAttendance = attendance.filter(r =>
+                    String(r.studentId || r.student_id || r.id) === String(student.id || student.studentId || student.student_id)
+                );
+
+                const present = stuAttendance.filter(r => r.status === 'present').length;
+                const late = stuAttendance.filter(r => r.status === 'late').length;
+                const absent = stuAttendance.filter(r => r.status === 'absent').length;
+                const total = present + late + absent;
+                const rate = total > 0 ? Math.round(((present + late) / total) * 100) : 0;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${student.name || student.fullName || student.studentName || 'N/A'}</td>
+                    <td>${present}</td>
+                    <td>${late}</td>
+                    <td>${absent}</td>
+                    <td>
+                        <div class="progress" style="width: 100px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: ${rate}%" aria-valuenow="${rate}" aria-valuemin="0" aria-valuemax="100">${rate}%</div>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Populate student selector with consolidated total employees
+        function populateStudentSelector(employees) {
+            const studentSelect = document.getElementById('studentSelect');
+            studentSelect.innerHTML = '<option value="">Select a student</option>';
+
+            // Sort employees by name for better UX
+            employees.sort((a, b) => a.name.localeCompare(b.name));
+
+            employees.forEach(employee => {
+                const option = document.createElement('option');
+                option.value = employee.id;
+                option.textContent = `${employee.name} (ID: ${employee.id}, Class: ${employee.classSection})`;
+                studentSelect.appendChild(option);
+            });
+        }
+
+        // Refresh student list
+        async function refreshStudents() {
+            try {
+                const totalEmployees = await collectAllStudents();
+                populateStudentSelector(totalEmployees);
+                showAlert('Student list refreshed', 'success');
+            } catch (error) {
+                console.error('Error refreshing students:', error);
+                showAlert('Failed to refresh student list', 'danger');
+            }
+        }
+
+        // Handle student selection
+        function selectStudent(studentId) {
+            // Remove selected class from all cards
+            document.querySelectorAll('.student-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Add selected class to clicked card
+            const selectedCard = document.querySelector(`[data-student-id="${studentId}"]`);
+            if (selectedCard) {
+                selectedCard.classList.add('selected');
+            }
+
+            // Load student stats
+            loadStudentStats(studentId);
+        }
+
+        // Load student statistics
+        async function loadStudentStats(studentId) {
+            if (!studentId) {
+                document.getElementById('studentStatsDisplay').style.display = 'none';
+                return;
+            }
+
+            try {
+                let attendance = [];
+                let students = [];
+
+                try {
+                    const attRes = await fetch(`${API_BASE}/attendance`);
+                    attendance = await attRes.json();
+                } catch (e) {
+                    attendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+                }
+
+                try {
+                    const stuRes = await fetch(`${API_BASE}/students`);
+                    students = await stuRes.json();
+                } catch (e) {
+                    students = JSON.parse(localStorage.getItem('students') || '[]');
+                }
+
+                const student = students.find(s => String(s.id || s.studentId || s.student_id) === String(studentId));
+                const studentAttendance = attendance.filter(r =>
+                    String(r.studentId || r.student_id || r.id) === String(studentId)
+                );
+
+                // Update student name
+                document.getElementById('stuName').textContent = student ? (student.name || student.fullName || student.studentName || 'N/A') : 'N/A';
+
+                // Update stats
+                const present = studentAttendance.filter(r => r.status === 'present').length;
+                const late = studentAttendance.filter(r => r.status === 'late').length;
+                const absent = studentAttendance.filter(r => r.status === 'absent').length;
+
+                document.getElementById('stuPresent').textContent = present;
+                document.getElementById('stuLate').textContent = late;
+                document.getElementById('stuAbsent').textContent = absent;
+
+                // Generate initial chart (monthly)
+                generateStudentMonthlyChart(studentAttendance);
+
+                // Populate records table
+                populateStudentRecordsTable(studentAttendance);
+
+                // Initialize student chart buttons
+                initializeStudentChartButtons(studentAttendance);
+
+                // Show the display
+                document.getElementById('studentStatsDisplay').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error loading student stats:', error);
+            }
+        }
+
+        // Generate student weekly attendance chart
+        function generateStudentWeeklyChart(attendance, canvasId = 'studentWeeklyChart') {
+            const last7Days = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                last7Days.push(date.toISOString().split('T')[0]);
+            }
+
+            const weeklyData = last7Days.map(date => {
+                const record = attendance.find(r => r.date === date);
+                if (record) {
+                    if (record.status === 'present') return 1;
+                    if (record.status === 'late') return 0.5;
+                    if (record.status === 'absent') return 0;
+                }
+                return 0;
+            });
+
+            const ctx = document.getElementById(canvasId).getContext('2d');
+
+            // Destroy existing chart if it exists
+            if (chartInstances[canvasId]) {
+                chartInstances[canvasId].destroy();
+            }
+
+            chartInstances[canvasId] = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: last7Days.map(d => new Date(d).toLocaleDateString('en-US', { weekday: 'short' })),
+                    datasets: [{
+                        label: 'Attendance',
+                        data: weeklyData,
+                        borderColor: '#1976d2',
+                        backgroundColor: 'rgba(25, 118, 210, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1,
+                            ticks: {
+                                callback: function (value) {
+                                    if (value === 1) return 'Present';
+                                    if (value === 0.5) return 'Late';
+                                    return 'Absent';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Generate student monthly attendance chart
+        function generateStudentMonthlyChart(attendance, canvasId = 'studentMonthlyChart') {
+            const last30Days = [];
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                last30Days.push(date.toISOString().split('T')[0]);
+            }
+
+            const monthlyData = last30Days.map(date => {
+                const record = attendance.find(r => r.date === date);
+                if (record) {
+                    if (record.status === 'present') return 1;
+                    if (record.status === 'late') return 0.5;
+                    if (record.status === 'absent') return 0;
+                }
+                return 0;
+            });
+
+            const ctx = document.getElementById(canvasId).getContext('2d');
+
+            // Destroy existing chart if it exists
+            if (chartInstances[canvasId]) {
+                chartInstances[canvasId].destroy();
+            }
+
+            chartInstances[canvasId] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: last30Days.map(d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })),
+                    datasets: [{
+                        label: 'Attendance',
+                        data: monthlyData,
+                        backgroundColor: 'rgba(25, 118, 210, 0.6)',
+                        borderColor: '#1976d2',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1,
+                            ticks: {
+                                callback: function (value) {
+                                    if (value === 1) return 'Present';
+                                    if (value === 0.5) return 'Late';
+                                    return 'Absent';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize student chart buttons
+        function initializeStudentChartButtons(attendance) {
+            const studentChartButtons = document.querySelectorAll('#studentChartButtons .chart-btn');
+            const studentChartContainers = {
+                'student-weekly': document.getElementById('studentWeeklyChartContainer'),
+                'student-monthly': document.getElementById('studentMonthlyChartContainer')
+            };
+
+            studentChartButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const chartType = this.getAttribute('data-chart');
+
+                    // Hide all student chart containers
+                    Object.values(studentChartContainers).forEach(cont => {
+                        cont.style.display = 'none';
+                    });
+
+                    // Remove active class from all student buttons
+                    studentChartButtons.forEach(btn => {
+                        btn.classList.remove('active');
+                        btn.classList.remove('btn-primary', 'btn-info');
+                        btn.classList.add('btn-outline-primary', 'btn-outline-info');
+                    });
+
+                    // Show selected container and activate button
+                    const container = studentChartContainers[chartType];
+                    if (container) {
+                        container.style.display = 'block';
+                        this.classList.add('active');
+                        this.classList.remove('btn-outline-primary', 'btn-outline-info');
+                        this.classList.add('btn-primary', 'btn-info');
+
+                        // Generate chart
+                        if (chartType === 'student-weekly') {
+                            generateStudentWeeklyChart(attendance);
+                        } else if (chartType === 'student-monthly') {
+                            generateStudentMonthlyChart(attendance);
+                        }
+                    }
+                });
+            });
+        }
+
+        // Populate student records table
+        function populateStudentRecordsTable(attendance) {
+            const tbody = document.querySelector('#studentRecordsTable tbody');
+            tbody.innerHTML = '';
+
+            // Sort by date descending
+            attendance.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            // Show last 10 records
+            attendance.slice(0, 10).forEach(record => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${record.date}</td>
+                    <td><span class="badge bg-${record.status === 'present' ? 'success' : record.status === 'late' ? 'warning' : 'danger'}">${record.status}</span></td>
+                    <td>${record.time || 'N/A'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function () {
+            const userData = JSON.parse(localStorage.getItem('registeredUser'));
+            if (!userData) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            updateTime();
+            setInterval(updateTime, 1000);
+            loadStatistics();
+            initializeChartButtons();
+            initializeStatusChartButtons();
+        });
+
+        // Chart button functionality
+        function initializeChartButtons() {
+            const chartButtons = document.querySelectorAll('#chartButtons .chart-btn');
+            const chartContainers = {
+                status: document.getElementById('statusChartContainer'),
+                weekly: document.getElementById('weeklyChartContainer'),
+                monthly: document.getElementById('monthlyChartContainer')
+            };
+
+            // Store attendance data globally for chart generation
+            let attendanceData = [];
+
+            // Load attendance data on page load
+            loadStatistics().then(() => {
+                // Get attendance data after loading
+                try {
+                    fetch(`${API_BASE}/attendance`).then(r => r.json()).then(data => {
+                        attendanceData = data;
+                    }).catch(e => {
+                        attendanceData = JSON.parse(localStorage.getItem('attendance') || '[]');
+                    });
+                } catch (e) {
+                    attendanceData = JSON.parse(localStorage.getItem('attendance') || '[]');
+                }
+            });
+
+            chartButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const chartType = this.getAttribute('data-chart');
+                    const container = chartContainers[chartType];
+
+                    // Hide all containers first
+                    Object.values(chartContainers).forEach(cont => {
+                        cont.style.display = 'none';
+                    });
+
+                    // Remove active class from all buttons
+                    chartButtons.forEach(btn => {
+                        btn.classList.remove('active');
+                        btn.classList.remove('btn-primary', 'btn-success', 'btn-info');
+                        btn.classList.add('btn-outline-primary', 'btn-outline-success', 'btn-outline-info');
+                    });
+
+                    // Show selected container and activate button
+                    container.style.display = 'block';
+                    this.classList.add('active');
+                    this.classList.remove('btn-outline-primary', 'btn-outline-success', 'btn-outline-info');
+                    this.classList.add('btn-primary', 'btn-success', 'btn-info');
+
+                    // Generate chart for the selected type
+                    generateChartForType(chartType, attendanceData);
+                });
+            });
+        }
+
+        // Generate specific chart type
+        function generateChartForType(chartType, attendance) {
+            if (chartType === 'status') {
+                generateStatusChart(attendance);
+            } else if (chartType === 'weekly') {
+                generateWeeklyChart(attendance);
+            } else if (chartType === 'monthly') {
+                generateMonthlyChart(attendance);
+            }
+        }
+
+        // Global chart instances map to manage instances per canvas
+        let chartInstances = {};
+
+        // Generate status distribution chart
+        function generateStatusChart(attendance) {
+            const canvasId = 'attendanceChart';
+            const statusCounts = {
+                present: attendance.filter(r => r.status === 'present').length,
+                late: attendance.filter(r => r.status === 'late').length,
+                absent: attendance.filter(r => r.status === 'absent').length
+            };
+
+            const ctx = document.getElementById(canvasId).getContext('2d');
+
+            // Destroy existing chart if it exists
+            if (chartInstances[canvasId]) {
+                chartInstances[canvasId].destroy();
+            }
+
+            chartInstances[canvasId] = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Present', 'Late', 'Absent'],
+                    datasets: [{
+                        data: [statusCounts.present, statusCounts.late, statusCounts.absent],
+                        backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+                        borderWidth: 2,
+                        borderColor: '#000000'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+        }
+
+        // Generate weekly attendance chart
+        function generateWeeklyChart(attendance, canvasId = 'weeklyChart') {
+            const last7Days = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                last7Days.push(date.toISOString().split('T')[0]);
+            }
+
+            const weeklyData = last7Days.map(date => {
+                return attendance.filter(r => r.date === date && r.status === 'present').length;
+            });
+
+            const ctx = document.getElementById(canvasId).getContext('2d');
+
+            // Destroy existing chart if it exists
+            if (chartInstances[canvasId]) {
+                chartInstances[canvasId].destroy();
+            }
+
+            chartInstances[canvasId] = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: last7Days.map(d => new Date(d).toLocaleDateString('en-US', { weekday: 'short' })),
+                    datasets: [{
+                        label: 'Present',
+                        data: weeklyData,
+                        borderColor: '#1976d2',
+                        backgroundColor: 'rgba(25, 118, 210, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Generate monthly attendance chart
+        function generateMonthlyChart(attendance, canvasId = 'monthlyChart') {
+            const last30Days = [];
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                last30Days.push(date.toISOString().split('T')[0]);
+            }
+
+            const monthlyData = last30Days.map(date => {
+                return attendance.filter(r => r.date === date && r.status === 'present').length;
+            });
+
+            const ctx = document.getElementById(canvasId).getContext('2d');
+
+            // Destroy existing chart if it exists
+            if (chartInstances[canvasId]) {
+                chartInstances[canvasId].destroy();
+            }
+
+            chartInstances[canvasId] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: last30Days.map(d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })),
+                    datasets: [{
+                        label: 'Present',
+                        data: monthlyData,
+                        backgroundColor: 'rgba(25, 118, 210, 0.6)',
+                        borderColor: '#1976d2',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize status chart buttons (Overall, Weekly, Monthly)
+        function initializeStatusChartButtons() {
+            const statusChartButtons = document.querySelectorAll('#statusChartButtons .chart-btn');
+
+            let attendanceData = [];
+
+            // Load attendance data first
+            try {
+                fetch(`${API_BASE}/attendance`).then(r => r.json()).then(data => {
+                    attendanceData = data;
+                    // Add event listeners after data is loaded
+                    addStatusButtonListeners(attendanceData);
+                }).catch(e => {
+                    attendanceData = JSON.parse(localStorage.getItem('attendance') || '[]');
+                    // Add event listeners after data is loaded
+                    addStatusButtonListeners(attendanceData);
+                });
+            } catch (e) {
+                attendanceData = JSON.parse(localStorage.getItem('attendance') || '[]');
+                // Add event listeners after data is loaded
+                addStatusButtonListeners(attendanceData);
+            }
+        }
+
+        // Add event listeners to status chart buttons
+        function addStatusButtonListeners(attendanceData) {
+            const statusChartButtons = document.querySelectorAll('#statusChartButtons .chart-btn');
+
+            statusChartButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const chartType = this.getAttribute('data-chart');
+
+                    // Remove active class from all status buttons
+                    statusChartButtons.forEach(btn => {
+                        btn.classList.remove('active');
+                        btn.classList.remove('btn-primary', 'btn-success', 'btn-info');
+                        btn.classList.add('btn-outline-primary', 'btn-outline-success', 'btn-outline-info');
+                    });
+
+                    // Activate this button
+                    this.classList.add('active');
+                    this.classList.remove('btn-outline-primary', 'btn-outline-success', 'btn-outline-info');
+                    this.classList.add('btn-primary', 'btn-success', 'btn-info');
+
+                    // Generate chart
+                    generateStatusChartForType(chartType, attendanceData);
+                });
+            });
+        }
+
+        // Generate specific status chart type
+        function generateStatusChartForType(chartType, attendance) {
+            const chartContainers = {
+                status: document.getElementById('statusChartContainer'),
+                weekly: document.getElementById('weeklyChartContainer'),
+                monthly: document.getElementById('monthlyChartContainer')
+            };
+
+            // Hide all containers
+            Object.values(chartContainers).forEach(cont => cont.style.display = 'none');
+
+            if (chartType === 'status-overall') {
+                chartContainers.status.style.display = 'block';
+                generateStatusChart(attendance);
+            } else if (chartType === 'status-weekly') {
+                chartContainers.weekly.style.display = 'block';
+                generateWeeklyChart(attendance);
+            } else if (chartType === 'status-monthly') {
+                chartContainers.monthly.style.display = 'block';
+                generateMonthlyChart(attendance);
+            }
+        }
+        // Logout function
+        function logout() {
+            localStorage.removeItem('registeredUser');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+
+</html>

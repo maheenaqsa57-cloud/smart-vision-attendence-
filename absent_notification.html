@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absent Student Notification - Face Recognition Attendance System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s;
+        }
+
+        .sidebar .nav-link:hover {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .main-content {
+            padding: 20px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .suggestions-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ced4da;
+            border-top: none;
+            border-radius: 0 0 0.375rem 0.375rem;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+
+        .suggestion-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f8f9fa;
+            transition: background-color 0.2s;
+        }
+
+        .suggestion-item:hover,
+        .suggestion-item.active {
+            background-color: #f8f9fa;
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .position-relative {
+            position: relative;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar p-3">
+                <h5 class="mb-4">
+                    <i class="fas fa-school me-2"></i>
+                    Attendance System
+                </h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="add_student.html">
+                            <i class="fas fa-user-plus me-2"></i>Add Student
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="registration.html">
+                            <i class="fas fa-id-card me-2"></i>Register Student
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="capture_face.html">
+                            <i class="fas fa-camera me-2"></i>Capture Face
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="manual_attendance.html">
+                            <i class="fas fa-edit me-2"></i>Manual Attendance
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="records.html">
+                            <i class="fas fa-database me-2"></i>Records
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="statistics.html">
+                            <i class="fas fa-chart-bar me-2"></i>Statistics
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="activity.html">
+                            <i class="fas fa-clock me-2"></i>Activity
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="history.html">
+                            <i class="fas fa-history me-2"></i>History
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="search_student.html">
+                            <i class="fas fa-search me-2"></i>Search Student
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link active" href="absent_notification.html">
+                            <i class="fas fa-envelope me-2"></i>Absent Notification
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="#" onclick="logout()">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10 main-content">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="fas fa-envelope text-primary me-2"></i>Absent Student Notification</h2>
+                    <button class="btn btn-outline-secondary" onclick="window.history.back()">
+                        <i class="fas fa-arrow-left me-2"></i>Back
+                    </button>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-8 mx-auto">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="fas fa-bell me-2"></i>Send Absent Notification</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="absentNotificationForm">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="studentSelect" class="form-label">Select Student from
+                                                List</label>
+                                            <select class="form-control" id="studentSelect">
+                                                <option value="">Choose a student...</option>
+                                            </select>
+                                            <div class="form-text">Select a student from the database</div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Or Enter Details Manually</label>
+                                            <div class="form-text">Fill the fields below if not selecting from list
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="studentName" class="form-label">Student Name</label>
+                                            <input type="text" class="form-control" id="studentName"
+                                                placeholder="Enter student name">
+                                            <div class="form-text">Required for manual entry</div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="rollNumber" class="form-label">Roll Number</label>
+                                            <input type="number" class="form-control" id="rollNumber"
+                                                placeholder="Enter roll number">
+                                            <div class="form-text">Optional</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="classSection" class="form-label">Class & Section</label>
+                                            <input type="text" class="form-control" id="classSection"
+                                                placeholder="e.g., 10A, 12B">
+                                            <div class="form-text">Optional</div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="parentEmail" class="form-label">Parent Email</label>
+                                            <input type="email" class="form-control" id="parentEmail"
+                                                placeholder="parent@example.com">
+                                            <div class="form-text">Required for sending notification</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="d-flex gap-2">
+                                            <button type="button" class="btn btn-outline-primary"
+                                                onclick="clearAllFields()">
+                                                <i class="fas fa-eraser me-2"></i>Clear All
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary"
+                                                onclick="loadSampleData()">
+                                                <i class="fas fa-magic me-2"></i>Load Sample Data
+                                            </button>
+                                        </div>
+                                        <div class="form-text">Use "Clear All" to reset the form or "Load Sample Data"
+                                            for testing</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="absentDate" class="form-label">Absent Date</label>
+                                        <input type="date" class="form-control" id="absentDate" required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="additionalMessage" class="form-label">Additional Message
+                                            (Optional)</label>
+                                        <textarea class="form-control" id="additionalMessage" rows="3"
+                                            placeholder="Any additional information to include in the notification..."></textarea>
+                                    </div>
+
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary btn-lg">
+                                            <i class="fas fa-paper-plane me-2"></i>Send Absent Notification
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Notification History -->
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Notifications</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="notificationHistory">
+                                    <p class="text-muted text-center">No recent notifications</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="fas fa-check-circle me-2"></i>Notification Sent</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="successMessage">Absent notification has been sent successfully to the parent.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal fade" id="errorModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2"></i>Error</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="errorMessage">An error occurred while sending the notification.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:5000';
+
+        // Global variables
+        // (none needed)
+
+        // Load students on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            loadStudents();
+            setDefaultAbsentDate();
+        });
+
+        // Set today's date as default absent date
+        function setDefaultAbsentDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('absentDate').value = today;
+        }
+
+        // Clear all fields
+        function clearAllFields() {
+            document.getElementById('studentSelect').value = '';
+            document.getElementById('studentName').value = '';
+            document.getElementById('rollNumber').value = '';
+            document.getElementById('classSection').value = '';
+            document.getElementById('parentEmail').value = '';
+            document.getElementById('additionalMessage').value = '';
+        }
+
+        // Load sample data for testing
+        function loadSampleData() {
+            document.getElementById('studentName').value = 'John Doe';
+            document.getElementById('rollNumber').value = '123';
+            document.getElementById('classSection').value = '10A';
+            document.getElementById('parentEmail').value = 'parent@example.com';
+            document.getElementById('additionalMessage').value = 'Please ensure regular attendance.';
+        }
+
+
+
+        // Load students into select dropdown
+        async function loadStudents() {
+            const studentSelect = document.getElementById('studentSelect');
+            studentSelect.innerHTML = '<option value="">Loading students...</option>';
+
+            try {
+                console.log('Fetching students from API...');
+                const response = await fetch(`${API_BASE}/students`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                const students = await response.json();
+                console.log('Students fetched:', students.length);
+
+                studentSelect.innerHTML = '<option value="">Choose a student...</option>';
+
+                if (students.length === 0) {
+                    console.warn('No students available.');
+                    studentSelect.innerHTML = '<option value="">No students found</option>';
+                    return;
+                }
+
+                students.forEach(student => {
+                    const option = document.createElement('option');
+                    option.value = student.id;
+                    option.textContent = `${student.name} (ID: ${student.id})`;
+                    studentSelect.appendChild(option);
+                });
+
+                console.log('Students loaded successfully:', students.length);
+            } catch (error) {
+                console.error('Could not load students:', error);
+                studentSelect.innerHTML = '<option value="">Error loading students</option>';
+                showError('Failed to load students list: ' + error.message);
+            }
+        }
+
+        // Handle student selection
+        document.getElementById('studentSelect').addEventListener('change', function () {
+            const studentId = this.value;
+            if (studentId) {
+                loadStudentDetails(studentId);
+            } else {
+                clearStudentDetails();
+            }
+        });
+
+        // Load student details
+        async function loadStudentDetails(studentId) {
+            try {
+                const response = await fetch(`${API_BASE}/student/${studentId}`);
+                const student = await response.json();
+
+                document.getElementById('studentName').value = student.name;
+                document.getElementById('rollNumber').value = student.rollNumber;
+                document.getElementById('classSection').value = student.classSection;
+                document.getElementById('parentEmail').value = student.email;
+            } catch (error) {
+                console.error('Error loading student details:', error);
+                showError('Failed to load student details');
+            }
+        }
+
+        // Clear student details
+        function clearStudentDetails() {
+            document.getElementById('studentName').value = '';
+            document.getElementById('rollNumber').value = '';
+            document.getElementById('classSection').value = '';
+            document.getElementById('parentEmail').value = '';
+        }
+
+        // Handle form submission
+        document.getElementById('absentNotificationForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const studentId = document.getElementById('studentSelect').value;
+            const studentName = document.getElementById('studentName').value.trim();
+            const rollNumber = document.getElementById('rollNumber').value;
+            const classSection = document.getElementById('classSection').value.trim();
+            const parentEmail = document.getElementById('parentEmail').value.trim();
+            const absentDate = document.getElementById('absentDate').value;
+            const additionalMessage = document.getElementById('additionalMessage').value;
+
+            if (!absentDate) {
+                showError('Please select an absent date');
+                return;
+            }
+
+            if (studentId) {
+                // Selected from list
+                if (!studentName || !parentEmail) {
+                    showError('Please ensure student details are loaded');
+                    return;
+                }
+            } else {
+                // Manual entry
+                if (!studentName || !parentEmail) {
+                    showError('Please enter student name and parent email for manual entry');
+                    return;
+                }
+            }
+
+            try {
+                // Send absent notification
+                const response = await fetch(`${API_BASE}/send_absent_notification`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        student_id: studentId || null,
+                        student_name: studentName,
+                        roll_number: rollNumber,
+                        class_section: classSection,
+                        parent_email: parentEmail,
+                        absent_date: absentDate,
+                        additional_message: additionalMessage
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Check email notification status
+                    const emailNotification = result.email_notification;
+                    if (emailNotification && emailNotification.sent) {
+                        showSuccess('Absent notification sent successfully! Email notification delivered.');
+                    } else {
+                        const emailMsg = emailNotification ? emailNotification.message : 'Email notification could not be sent';
+                        showSuccess(`Attendance marked as absent successfully. ${emailMsg}`);
+                    }
+
+                    document.getElementById('absentNotificationForm').reset();
+                    setDefaultAbsentDate();
+                    clearStudentDetails();
+                    document.getElementById('studentSelect').value = '';
+                    addToNotificationHistory(studentId || 'Manual', absentDate, emailNotification);
+                } else {
+                    showError(result.error || 'Failed to send notification');
+                }
+            } catch (error) {
+                console.error('Error sending notification:', error);
+                showError('Network error. Please check server connection.');
+            }
+        });
+
+        // Add to notification history
+        function addToNotificationHistory(studentId, date, emailNotification) {
+            const historyDiv = document.getElementById('notificationHistory');
+            const historyItem = document.createElement('div');
+
+            let iconClass = 'fas fa-check-circle';
+            let alertClass = 'alert-success';
+            let statusText = 'Notification sent';
+
+            if (emailNotification) {
+                if (emailNotification.sent) {
+                    iconClass = 'fas fa-envelope me-1';
+                    statusText = 'Email notification sent successfully';
+                } else {
+                    iconClass = 'fas fa-exclamation-triangle me-1';
+                    alertClass = 'alert-warning';
+                    statusText = `Attendance marked - ${emailNotification.message}`;
+                }
+            }
+
+            historyItem.className = `alert ${alertClass}`;
+            historyItem.innerHTML = `
+                <small>
+                    <i class="${iconClass}"></i>
+                    ${statusText} for Student ID: ${studentId} on ${new Date(date).toLocaleDateString()}
+                </small>
+            `;
+            historyDiv.insertBefore(historyItem, historyDiv.firstChild);
+
+            // Remove "No recent notifications" message if it exists
+            const noNotificationsMsg = historyDiv.querySelector('.text-muted');
+            if (noNotificationsMsg) {
+                noNotificationsMsg.remove();
+            }
+        }
+
+        // Show success modal
+        function showSuccess(message) {
+            document.getElementById('successMessage').textContent = message;
+            new bootstrap.Modal(document.getElementById('successModal')).show();
+        }
+
+        // Show error modal
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            new bootstrap.Modal(document.getElementById('errorModal')).show();
+        }
+    </script>
+</body>
+
+</html>
